@@ -2,6 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-
 
 // Core Page Imports
 import LoginPage from './pages/LoginPage';
+import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import PatientList from './pages/PatientList';
 import AddPatient from './pages/AddPatient';
@@ -26,6 +27,7 @@ function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<Signup />} />
 
         {/* Protected Group */}
         <Route element={<ProtectedRoute />}>

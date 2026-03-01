@@ -1,19 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, Activity, Loader2, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Activity, Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import api from '../api/axios';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const formRef = React.useRef<HTMLFormElement>(null);
 
   // Cleanup: Clear any existing session data when the login page loads
   useEffect(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    setEmail('');
+    setPassword('');
+    // Reset form to clear browser autofill
+    if (formRef.current) {
+      formRef.current.reset();
+    }
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -73,7 +82,7 @@ const LoginPage = () => {
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form ref={formRef} onSubmit={handleLogin} className="space-y-5" autoComplete="off">
           {/* Email Field */}
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-1.5 ml-1">
@@ -85,6 +94,8 @@ const LoginPage = () => {
                 type="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="off"
+                spellCheck="false"
                 className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400"
                 placeholder="staff@tbcare.com"
                 required
@@ -101,14 +112,24 @@ const LoginPage = () => {
             <div className="relative">
               <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-400" />
               <input 
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400"
+                autoComplete="off"
+                spellCheck="false"
+                className="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all placeholder:text-slate-400"
                 placeholder="••••••••"
                 required
                 disabled={isLoading}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-3 top-2.5 p-1 text-slate-500"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
           </div>
 
@@ -130,11 +151,8 @@ const LoginPage = () => {
           </button>
         </form>
 
-        {/* Footer info for local debugging */}
-        <div className="mt-8 pt-6 border-t border-slate-50 text-center">
-          <p className="text-xs text-slate-400 italic">
-            Connected to: {import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}
-          </p>
+        <div className="mt-6 pt-4 border-t border-slate-50 text-center">
+          <p className="text-sm text-slate-500">Don't have an account? <Link to="/signup" className="text-blue-600 font-semibold">Sign up</Link></p>
         </div>
       </div>
     </div>
